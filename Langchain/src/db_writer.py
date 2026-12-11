@@ -126,6 +126,9 @@ def update_cust_demog(
 
 
 def get_connection_string(env_var: str = CONNECTION_ENV_VAR) -> str:
+    from config import load_dotenv
+
+    load_dotenv()
     connection_string = os.environ.get(env_var, "").strip()
     if not connection_string:
         raise RuntimeError(f"Environment variable {env_var} is not set.")

@@ -11,6 +11,7 @@ dist/
 # Secrets & local env
 .env
 .env.*
+!.env.example
 
 # VKYC videos, extracted PAN images, logs & outputs (sensitive PII)
 BasePath/

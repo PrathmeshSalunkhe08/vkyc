@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
+import json
 import logging
 import sys
 from pathlib import Path
@@ -13,12 +15,23 @@ from src.pipeline import discover_videos, process_video
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Extract the clearest acceptable original PAN-card frame from VKYC video(s)."
+        description="VKYC PAN Card Extractor: extract best frame, read PAN fields (Ollama/RapidOCR), and optionally update SQL Server."
     )
     parser.add_argument(
         "--input",
-        required=True,
-        help="Path to an input video file or directory of videos.",
+        default=None,
+        help="Path to an input video file or directory of videos (standalone mode).",
+    )
+    parser.add_argument(
+        "--base-path",
+        default=None,
+        help="Base folder containing one subfolder per Partner_Loan_ID (DB update mode).",
+    )
+    parser.add_argument(
+        "--loan-ids",
+        nargs="+",
+        default=None,
+        help="One or more Partner_Loan_ID values to process with --base-path (e.g. --loan-ids P003 P013).",
     )
     parser.add_argument(
         "--output",
@@ -88,6 +101,31 @@ def main(argv: list[str] | None = None) -> int:
         level=logging.DEBUG if args.verbose else logging.INFO,
         format="%(levelname)s: %(message)s",
     )
+
+    if args.base_path or args.loan_ids:
+        if not (args.base_path and args.loan_ids):
+            parser.error("--base-path and --loan-ids must be provided together.")
+        from src.vkyc_tool import VkycExtractAndUpdateDbTool
+
+        payload = {
+            "base_folder_path": args.base_path,
+            "partner_loan_ids": args.loan_ids,
+        }
+        if args.vlm_base_url is not None:
+            payload["vlm_base_url"] = args.vlm_base_url
+        if args.vlm_model is not None:
+            payload["vlm_model"] = args.vlm_model
+
+        result = asyncio.run(VkycExtractAndUpdateDbTool().ainvoke(payload))
+        print(json.dumps(result, indent=2))
+        ok = any(
+            item.get("status") in ("SUCCESS", "PARTIAL_SUCCESS")
+            for item in result.get("results", [])
+        )
+        return 0 if ok else 1
+
+    if not args.input:
+        parser.error("Provide either --input <video_or_dir> OR --base-path <dir> --loan-ids <id ...>.")
 
     config = ExtractorConfig(
         save_enhanced_derivative=not args.no_enhanced,

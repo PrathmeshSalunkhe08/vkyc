@@ -13,6 +13,30 @@ from pathlib import Path
 from typing import Dict, Set
 
 
+def load_dotenv(dotenv_path: Path | None = None) -> None:
+    """Load key=value pairs from Langchain/.env into os.environ if not already set."""
+    candidates = [dotenv_path] if dotenv_path else [Path(__file__).resolve().parent / ".env", Path(".env")]
+    for path in candidates:
+        if path is None or not path.is_file():
+            continue
+        try:
+            for raw_line in path.read_text(encoding="utf-8").splitlines():
+                line = raw_line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, val = line.split("=", 1)
+                key = key.strip()
+                cleaned = val.strip().strip('"').strip("'")
+                if key and cleaned and key not in os.environ:
+                    os.environ[key] = cleaned
+        except OSError:
+            pass
+        break
+
+
+load_dotenv()
+
+
 VIDEO_EXTENSIONS: Set[str] = {
     ".mp4", ".m4v", ".mov", ".avi", ".mkv",
     ".webm", ".mpeg", ".mpg", ".wmv", ".flv",
