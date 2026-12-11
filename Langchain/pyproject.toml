@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vkyc-pan-extractor"
+version = "0.1.0"
+description = "Extract and score the clearest PAN-card frame from recorded Video KYC videos."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "opencv-python>=4.8.0",
+    "numpy>=1.24.0",
+    "rapidocr-onnxruntime>=1.2.3",
+    "langchain-core>=0.3.0",
+    "pyodbc>=5.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+]
+
+[project.scripts]
+vkyc-extract = "main:main"
+
+[tool.setuptools]
+py-modules = ["config", "main"]
+packages = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]

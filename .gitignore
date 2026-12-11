@@ -1,0 +1,30 @@
+# Virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# Secrets & local env
+.env
+.env.*
+
+# VKYC videos, extracted PAN images, logs & outputs (sensitive PII)
+BasePath/
+vkyc_output/
+vkyc_logs/
+output/
+*.webm
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Archives & OS/IDE files
+*.zip
+.DS_Store
+Thumbs.db
+.vscode/
